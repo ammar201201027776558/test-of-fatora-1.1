@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المنتجات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #764ba2;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #653a8a;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-edit {
+            background: #4299e1;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-edit:hover {
+            background: #3182ce;
+        }
+
+        .add-product-form {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .products-list {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .products-header {
+            background: #f0f0f0;
+            padding: 20px;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            display: grid;
+            grid-template-columns: 60px 150px 1fr 100px 80px 120px 100px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .products-header-label {
+            text-align: center;
+        }
+
+        .product-row {
+            display: grid;
+            grid-template-columns: 60px 150px 1fr 100px 80px 120px 100px;
+            gap: 10px;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            background: white;
+        }
+
+        .product-row:hover {
+            background: #f9f9f9;
+        }
+
+        .product-row:last-child {
+            border-bottom: none;
+        }
+
+        .product-id {
+            background: #667eea;
+            color: white;
+            padding: 5px;
+            border-radius: 3px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .product-code {
+            color: #667eea;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .product-price {
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .product-qty {
+            text-align: center;
+            color: #666;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: #999;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .products-header,
+            .product-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .products-header-label,
+            .product-row > div {
+                text-align: left;
+            }
+
+            .product-actions {
+                justify-content: flex-start;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📦 إدارة المنتجات</h1>
+            <div class="header-buttons">
+                <a href="index.html"><button class="btn-secondary">← العودة للفاتورة</button></a>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">إجمالي المنتجات</div>
+                <div class="stat-value" id="totalProducts">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">إجمالي القيمة</div>
+                <div class="stat-value" id="totalValue">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">إجمالي الكمية</div>
+                <div class="stat-value" id="totalQtyStats">0</div>
+            </div>
+        </div>
+
+        <!-- Add Product Form -->
+        <div class="add-product-form">
+            <div class="form-title">➕ إضافة منتج جديد</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="generatedCode">كود المنتج (تلقائي)</label>
+                    <input type="text" id="generatedCode" placeholder="" readonly style="background: #f0f0f0; cursor: not-allowed;">
+                </div>
+                <div class="form-group">
+                    <label for="productName">اسم المنتج *</label>
+                    <input type="text" id="productName" placeholder="مثال: كريم تبييض" required>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">الفئة</label>
+                    <input type="text" id="productCategory" placeholder="مثال: عناية الوجه">
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">السعر *</label>
+                    <input type="number" id="productPrice" placeholder="0" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="productQty">الكمية المتوفرة</label>
+                    <input type="number" id="productQty" placeholder="0" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">الوصف</label>
+                    <input type="text" id="productDescription" placeholder="وصف المنتج (اختياري)">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn-primary" onclick="resetForm()">مسح</button>
+                <button class="btn-primary" onclick="addProduct()">+ إضافة المنتج</button>
+            </div>
+        </div>
+
+        <!-- Products List -->
+        <div class="products-list">
+            <div class="products-header">
+                <div class="products-header-label">#</div>
+                <div class="products-header-label">الكود</div>
+                <div>اسم المنتج</div>
+                <div class="products-header-label">السعر</div>
+                <div class="products-header-label">الكمية</div>
+                <div class="products-header-label">الفئة</div>
+                <div class="products-header-label">الإجراءات</div>
+            </div>
+            <div id="productsList">
+                <div class="empty-state">لا توجد منتجات بعد. أضف منتجك الأول!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">✏️ تعديل المنتج</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="editCode">كود المنتج</label>
+                    <input type="text" id="editCode">
+                </div>
+                <div class="form-group">
+                    <label for="editName">اسم المنتج</label>
+                    <input type="text" id="editName">
+                </div>
+                <div class="form-group">
+                    <label for="editCategory">الفئة</label>
+                    <input type="text" id="editCategory">
+                </div>
+                <div class="form-group">
+                    <label for="editPrice">السعر</label>
+                    <input type="number" id="editPrice" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="editQty">الكمية</label>
+                    <input type="number" id="editQty" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">الوصف</label>
+                    <input type="text" id="editDescription">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="closeEditModal()">إلغاء</button>
+                <button class="btn-primary" onclick="saveEdit()">حفظ التعديل</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let editingId = null;
+
+        // Load products from localStorage on page load
+        window.addEventListener('load', function() {
+            loadProducts();
+            displayProducts();
+            updateStats();
+            updateGeneratedCode();
+        });
+
+        function generateCode() {
+            const nextId = products.length + 1;
+            return 'PRD-' + String(nextId).padStart(4, '0');
+        }
+
+        function updateGeneratedCode() {
+            document.getElementById('generatedCode').value = generateCode();
+        }
+
+        function addProduct() {
+            const code = document.getElementById('generatedCode').value;
+            const name = document.getElementById('productName').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const category = document.getElementById('productCategory').value.trim();
+            const qty = parseInt(document.getElementById('productQty').value) || 0;
+            const description = document.getElementById('productDescription').value.trim();
+
+            if (!name || !price) {
+                alert('يرجى ملء البيانات المطلوبة (الاسم والسعر)');
+                return;
+            }
+
+            const product = {
+                id: Date.now(),
+                code,
+                name,
+                price,
+                category,
+                qty,
+                description,
+                dateAdded: new Date().toLocaleDateString('ar-EG')
+            };
+
+            products.push(product);
+            saveProducts();
+            displayProducts();
+            updateStats();
+            updateGeneratedCode();
+            resetForm();
+            alert('تم إضافة المنتج بنجاح!');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('هل تريد حذف هذا المنتج؟')) {
+                products = products.filter(p => p.id !== id);
+                saveProducts();
+                displayProducts();
+                updateStats();
+                updateGeneratedCode();
+            }
+        }
+
+        function openEditModal(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                editingId = id;
+                document.getElementById('editCode').value = product.code;
+                document.getElementById('editName').value = product.name;
+                document.getElementById('editCategory').value = product.category;
+                document.getElementById('editPrice').value = product.price;
+                document.getElementById('editQty').value = product.qty;
+                document.getElementById('editDescription').value = product.description;
+                document.getElementById('editModal').classList.add('show');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('show');
+            editingId = null;
+        }
+
+        function saveEdit() {
+            const product = products.find(p => p.id === editingId);
+            if (product) {
+                product.name = document.getElementById('editName').value.trim();
+                product.category = document.getElementById('editCategory').value.trim();
+                product.price = parseFloat(document.getElementById('editPrice').value);
+                product.qty = parseInt(document.getElementById('editQty').value) || 0;
+                product.description = document.getElementById('editDescription').value.trim();
+                
+                saveProducts();
+                displayProducts();
+                updateStats();
+                closeEditModal();
+                alert('تم تحديث المنتج بنجاح!');
+            }
+        }
+
+        function displayProducts() {
+            const container = document.getElementById('productsList');
+            
+            if (products.length === 0) {
+                container.innerHTML = '<div class="empty-state">لا توجد منتجات بعد. أضف منتجك الأول!</div>';
+                return;
+            }
+
+            container.innerHTML = products.map((product, index) => `
+                <div class="product-row">
+                    <div class="product-id">${index + 1}</div>
+                    <div class="product-code">${product.code}</div>
+                    <div>
+                        <strong>${product.name}</strong><br>
+                        <small style="color: #999;">${product.description || ''}</small>
+                    </div>
+                    <div class="product-price">${product.price} EGP</div>
+                    <div class="product-qty">${product.qty}</div>
+                    <div>${product.category}</div>
+                    <div class="product-actions">
+                        <button class="btn-edit" onclick="openEditModal(${product.id})">تعديل</button>
+                        <button class="btn-danger" onclick="deleteProduct(${product.id})">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalProducts').innerText = products.length;
+            document.getElementById('totalQtyStats').innerText = products.reduce((sum, p) => sum + p.qty, 0);
+            document.getElementById('totalValue').innerText = products.reduce((sum, p) => sum + (p.price * p.qty), 0).toFixed(2) + ' EGP';
+        }
+
+        function resetForm() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productQty').value = '0';
+            document.getElementById('productDescription').value = '';
+            updateGeneratedCode();
+            document.getElementById('productName').focus();
+        }
+
+        function saveProducts() {
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+
+        function loadProducts() {
+            const saved = localStorage.getItem('products');
+            products = saved ? JSON.parse(saved) : [];
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('editModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeEditModal();
+            }
+        });
+    </script>
+</body>
+</html>
